@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141128" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Orbita Chime — 3D Celestial Rhythm Sanctuary</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <main id="stage" class="portrait-stage">
+      <canvas id="game-canvas" aria-label="Orbita Chime 3D Celestial Rhythm Game"></canvas>
+
+      <!-- Antique-Brass & Twilight-Velvet Portrait HUD (Live Immediately, Zero Splash Screen!) -->
+      <header id="hud-top" class="hud-layer">
+        <div class="hud-row-top">
+          <div class="hud-left">
+            <div class="hud-plaque score-plaque">
+              <span class="stat-label">SCORE</span>
+              <span id="score-value" class="stat-value">0</span>
+            </div>
+            <div class="hud-plaque spire-plaque">
+              <span class="stat-icon" aria-hidden="true">✦</span>
+              <span id="spire-value" class="stat-value">0/48</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <button id="cam-btn" class="hud-btn" type="button" aria-label="Switch Camera" title="Switch Camera (C)">
+              <svg class="hud-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M17 10.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3.5l4 4v-11l-4 4Z"/>
+              </svg>
+              <span id="cam-text" class="btn-label">CAM</span>
+            </button>
+            <button id="mute-btn" class="hud-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound (M)">
+              <svg id="mute-svg-on" class="hud-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.49 4.49 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/>
+              </svg>
+              <svg id="mute-svg-off" class="hud-svg hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M16.5 12a4.5 4.5 0 0 0-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a9 9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/>
+              </svg>
+              <span id="mute-text" class="btn-label">SFX</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-row-progress">
+          <div class="progress-card">
+            <div class="phase-meta">
+              <span id="phase-banner" class="phase-pill">SUNLIT TERRACE</span>
+              <span id="sync-live" class="sync-text">100%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="aura-shell" class="aura-shell" aria-label="Resonance Overdrive">
+            <span class="aura-label">AURA</span>
+            <div class="orb-row">
+              <span class="orb-seg" data-seg="0"></span>
+              <span class="orb-seg" data-seg="1"></span>
+              <span class="orb-seg" data-seg="2"></span>
+              <span class="orb-seg" data-seg="3"></span>
+              <span class="orb-seg" data-seg="4"></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3-Track Celestial Song Picker Pill (Visible in READY state with saved Best Grade!) -->
+      <button id="track-btn" class="track-pill" type="button" aria-label="Switch Celestial Song">
+        <span class="track-note">♪</span>
+        <span id="track-text">SUNLIT ORBIT · 104 BPM</span>
+        <span id="track-grade" class="track-grade hidden">S+</span>
+        <span class="track-arrow">▸</span>
+      </button>
+
+      <!-- Dedicated Floating Chain Badge -->
+      <div id="combo-badge" class="hud-plaque combo-plaque combo-floating hidden">
+        <span id="combo-value">x2</span>
+        <span class="combo-label">FLOW</span>
+      </div>
+
+      <!-- Resonance Overdrive Callout -->
+      <div id="overdrive-banner" class="overdrive-banner hidden" aria-live="polite">
+        <span>✦ RESONANCE OVERDRIVE · ×2 HARMONY ✦</span>
+      </div>
+
+      <!-- Active Hold-Astrolabe Cue -->
+      <div id="hold-banner" class="hold-banner hidden" aria-live="polite">
+        <span>↻ HOLD ASTROLABE — RELEASE ON TARGET!</span>
+      </div>
+
+      <!-- Floating Jewel Reward Badges Layer -->
+      <div id="popup-layer" class="popup-layer" aria-hidden="true"></div>
+
+      <!-- Instant Beat Timing Callout -->
+      <div id="beat-judge" class="beat-judge hidden" aria-live="polite">✦ PERFECT!</div>
+
+      <!-- Integrated Open-and-Play Thumb Hint (Fades cleanly after first snap!) -->
+      <div id="onboarding-hint" class="onboarding-hint">
+        <div class="hint-badge">
+          <span class="hint-dot"></span>
+          <span id="hint-text">Tap When the Golden Orb Aligns on the Next Spire!</span>
+        </div>
+      </div>
+
+      <!-- Bottom Orbital Phase Ring Bar (Subtle Visual Metronome Mirroring the 3D Pendulum!) -->
+      <div id="beat-bar" class="beat-bar" aria-hidden="true">
+        <div class="beat-line"></div>
+        <span id="beat-l1" class="beat-pip"></span>
+        <span id="beat-center" class="beat-center-star">✦</span>
+        <span id="beat-r1" class="beat-pip"></span>
+      </div>
+
+      <!-- Compact Movement & Milestone Ribbon -->
+      <div id="act-toast" class="act-toast hidden" aria-live="polite">
+        <div id="act-toast-title" class="act-toast-title">CLOCKWORK GARDENS</div>
+        <div id="act-toast-sub" class="act-toast-sub">Watch 90° double-tap corners & Hold Astrolabes!</div>
+      </div>
+
+      <!-- Mobile Landscape Hint -->
+      <div id="rotate-overlay" class="rotate-overlay" aria-live="polite">
+        <div class="rotate-card">
+          <div class="rotate-icon" aria-hidden="true">📱</div>
+          <div class="rotate-title">Rotate to Portrait</div>
+          <p class="rotate-sub">Orbita Chime is crafted for vertical mobile play.</p>
+          <button id="rotate-dismiss-btn" class="rotate-dismiss-btn" type="button">Continue Anyway</button>
+        </div>
+      </div>
+
+      <!-- End-of-Run Celestial Constellation Report Card -->
+      <section id="result-overlay" class="result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-rank">
+        <div class="result-card">
+          <div id="result-ribbon" class="result-ribbon">♪ SUNLIT ORBIT · COMPLETE</div>
+          <div id="result-grade" class="result-grade" data-grade="S+">S+</div>
+          <div id="result-badges" class="result-badges hidden"></div>
+          <h1 id="result-rank" class="result-rank">CELESTIAL VIRTUOSO</h1>
+          <p id="result-subtitle" class="result-subtitle">Every spire bloomed in pure golden harmony!</p>
+
+          <div class="result-score-box">
+            <span class="result-score-label">FINAL SCORE</span>
+            <span id="result-score" class="result-score">0</span>
+            <span id="new-best-tag" class="new-best-tag hidden">NEW BEST!</span>
+          </div>
+
+          <div class="result-grid">
+            <div class="result-metric">
+              <span class="metric-value metric-gold" id="stat-perfect">0</span>
+              <span class="metric-label">✦ Perfect</span>
+            </div>
+            <div class="result-metric">
+              <span class="metric-value metric-mint" id="stat-great">0</span>
+              <span class="metric-label">★ Great</span>
+            </div>
+            <div class="result-metric">
+              <span class="metric-value" id="stat-sync">100%</span>
+              <span class="metric-label">Rhythm Sync</span>
+            </div>
+            <div class="result-metric">
+              <span class="metric-value" id="stat-combo">x0</span>
+              <span class="metric-label">Best Flow</span>
+            </div>
+          </div>
+
+          <div class="result-best-line">
+            Personal Best: <strong id="result-best">0</strong>
+          </div>
+
+          <div id="track-mastery" class="track-mastery" aria-label="3-Song Mastery"></div>
+
+          <div class="result-actions">
+            <button id="replay-btn" class="replay-btn" type="button">
+              <span class="replay-icon" aria-hidden="true">↻</span>
+              <span>Play Again</span>
+            </button>
+            <button id="next-track-btn" class="next-track-btn" type="button">
+              <span id="next-track-label">Next Song: CLOCKWORK GARDEN (118 BPM) →</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
